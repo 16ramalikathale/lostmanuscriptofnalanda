@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Lost Manuscript of Nalanda — Interactive Roadmap Studio</title>
+  <meta name="description" content="An interactive visual roadmap, skill tree, story atlas, and 14-day sprint studio for The Lost Manuscript of Nalanda (Unity 6 · C#)." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient star/lantern dust background -->
+  <canvas id="dustCanvas" class="dust-canvas" aria-hidden="true"></canvas>
+
+  <!-- TOP STUDIO HUD -->
+  <header class="studio-hud">
+    <div class="hud-left">
+      <div class="brand-mark" aria-hidden="true">✦</div>
+      <div class="brand-meta">
+        <h1>The Lost Manuscript of Nalanda</h1>
+        <span>Unity 6 · C# · Top-Down 2D · 6-Month Studio Roadmap</span>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Roadmap views">
+      <button class="mode-tab active" data-view="roadmap" role="tab" aria-selected="true">
+        <span class="tab-ico">🗺</span><span>Roadmap</span>
+      </button>
+      <button class="mode-tab" data-view="skills" role="tab" aria-selected="false">
+        <span class="tab-ico">🌳</span><span>Skill Tree</span>
+      </button>
+      <button class="mode-tab" data-view="levels" role="tab" aria-selected="false">
+        <span class="tab-ico">🏛</span><span>Levels</span>
+      </button>
+      <button class="mode-tab" data-view="sprint" role="tab" aria-selected="false">
+        <span class="tab-ico">⚡</span><span>14-Day Sprint</span>
+      </button>
+      <button class="mode-tab" data-view="blueprint" role="tab" aria-selected="false">
+        <span class="tab-ico">📁</span><span>Blueprint</span>
+      </button>
+      <button class="mode-tab" data-view="websites" role="tab" aria-selected="false">
+        <span class="tab-ico">🌐</span><span>Websites</span>
+      </button>
+    </nav>
+
+    <div class="hud-right">
+      <div class="overall-meter" title="Overall roadmap, skill tree, checklist &amp; sprint progress">
+        <div class="meter-labels">
+          <span>Journey</span>
+          <strong id="overallPct">0%</strong>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="overallFill"></div>
+        </div>
+      </div>
+      <button class="icon-btn" id="exportBtn" title="Export progress JSON" aria-label="Export progress">⤓</button>
+      <button class="icon-btn danger" id="resetAllBtn" title="Reset all saved progress" aria-label="Reset progress">↺</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE VIEWS -->
+  <main class="studio-main">
+    <!-- ===========================================================
+         VIEW 1: INTERACTIVE WINDING ROADMAP MAP
+         =========================================================== -->
+    <section class="view-panel active" id="view-roadmap" aria-label="Interactive 6-Month Visual Roadmap">
+      <div class="roadmap-layout">
+        <div class="map-column">
+          <div class="map-header-strip">
+            <div>
+              <span class="kicker">Interactive 6-Month Pilgrimage Map</span>
+              <h2>Follow the Golden Ink Trail to Release</h2>
+            </div>
+            <div class="map-legend">
+              <span><i class="leg-dot gold"></i>Active</span>
+              <span><i class="leg-dot teal"></i>Complete</span>
+              <span><i class="leg-dot dim"></i>Upcoming</span>
+            </div>
+          </div>
+
+          <!-- Desktop Interactive SVG Cartography Board -->
+          <div class="cartography-board" id="cartographyBoard">
+            <div class="board-atmosphere" aria-hidden="true"></div>
+            <svg class="map-svg" id="mapSvg" viewBox="0 0 1120 620" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Six-month development road map">
+              <defs>
+                <linearGradient id="roadGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#d97046"/>
+                  <stop offset="50%" stop-color="#f5d17d"/>
+                  <stop offset="100%" stop-color="#57b8ad"/>
+                </linearGradient>
+                <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="5" result="blur"/>
+                  <feMerge>
+                    <feMergeNode in="blur"/>
+                    <feMergeNode in="SourceGraphic"/>
+                  </feMerge>
+                </filter>
+              </defs>
+
+              <!-- Faint cartographic contour rings & compass rose -->
+              <g class="map-contours" opacity="0.22" fill="none" stroke="#c99c57" stroke-width="1">
+                <circle cx="560" cy="310" r="145" stroke-dasharray="6 10"/>
+                <circle cx="560" cy="310" r="265" stroke-dasharray="3 12"/>
+                <circle cx="560" cy="310" r="395" stroke-dasharray="10 14"/>
+                <line x1="120" y1="310" x2="1000" y2="310" opacity="0.4"/>
+                <line x1="560" y1="30" x2="560" y2="590" opacity="0.4"/>
+              </g>
+
+              <!-- Compass watermark -->
+              <g class="compass-rose" transform="translate(560,310)" opacity="0.2">
+                <polygon points="0,-54 11,-11 54,0 11,11 0,54 -11,11 -54,0 -11,-11" fill="#dfb156"/>
+                <circle r="10" fill="#18110c" stroke="#dfb156" stroke-width="2"/>
+                <text x="0" y="-62" text-anchor="middle" fill="#f3d48c" font-size="11" font-family="Cinzel, serif">N</text>
+              </g>
+
+              <!-- Decorative ancient terrain zone labels -->
+              <g class="zone-labels" fill="#c4a678" opacity="0.28" font-family="Cinzel, serif" font-size="13" letter-spacing="3">
+                <text x="150" y="295" text-anchor="middle">COURTYARD</text>
+                <text x="480" y="242" text-anchor="middle">LIBRARY</text>
+                <text x="855" y="310" text-anchor="middle">MATH HALL</text>
+                <text x="950" y="575" text-anchor="middle">OBSERVATORY</text>
+                <text x="590" y="388" text-anchor="middle">SANCTUM</text>
+                <text x="200" y="585" text-anchor="middle">RELEASE GATE</text>
+              </g>
+
+              <!-- Main S-Curve Road: base track + animated dashes + glow progress -->
+              <path id="roadBase"
+                d="M 140 175 C 260 110, 355 95, 470 120 C 610 150, 710 115, 840 180 C 975 250, 1020 350, 960 445 C 895 540, 745 555, 590 505 C 445 458, 330 415, 200 455"
+                fill="none" stroke="rgba(223,177,86,0.18)" stroke-width="16" stroke-linecap="round" />
+
+              <path id="roadActive"
+                d="M 140 175 C 260 110, 355 95, 470 120 C 610 150, 710 115, 840 180 C 975 250, 1020 350, 960 445 C 895 540, 745 555, 590 505 C 445 458, 330 415, 200 455"
+                fill="none" stroke="url(#roadGlow)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="10 12" class="road-marching" filter="url(#glowSoft)" />
+
+              <!-- Start & Finish Flags -->
+              <text x="140" y="88" text-anchor="middle" fill="#f5d17d" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" letter-spacing="1.5">START HERE</text>
+              <text x="200" y="370" text-anchor="middle" fill="#7ae5c5" font-size="11" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" letter-spacing="1.5">APK &amp; PC SHIP</text>
+
+              <!-- Dynamic Waypoint Nodes inserted by JS -->
+              <g id="mapNodesLayer"></g>
+
+              <!-- Animated glowing traveler marker gliding along the road -->
+              <g id="travelerMarker" transform="translate(140,175)">
+                <circle r="13" fill="rgba(244,210,132,0.22)" class="traveler-pulse"/>
+                <circle r="6" fill="#fff3c7" stroke="#c9842e" stroke-width="2"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Responsive mobile roadmap stack (shown below 860px) -->
+          <div class="mobile-road-list" id="mobileRoadList"></div>
+
+          <!-- Bottom Quick Month Switcher & Golden Rule -->
+          <div class="map-bottom-bar">
+            <div class="month-quick-strip" id="monthQuickStrip"></div>
+            <div class="milestone-chip">
+              <span class="chip-star">✦</span>
+              <span><strong>First Milestone:</strong> Walk around Nalanda, meet a scholar &amp; get the first quest.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDE INTERACTIVE CHAPTER INSPECTOR DRAWER -->
+        <aside class="inspector-drawer" id="inspectorDrawer" aria-label="Selected Month Details">
+          <div class="drawer-hero">
+            <img id="drawerImg" src="assets/images/hero-nalanda.jpg" alt="Month artwork" />
+            <div class="drawer-hero-grad"></div>
+            <div class="drawer-hero-meta">
+              <span class="drawer-badge" id="drawerBadge">MONTH 01 · COURTYARD GATE</span>
+              <h3 id="drawerTitle">Foundation &amp; Prototype</h3>
+              <p id="drawerSub">Build the basics</p>
+            </div>
+          </div>
+
+          <div class="drawer-progress-row">
+            <span id="drawerProgText">0 / 8 tasks completed</span>
+            <div class="mini-track"><div class="mini-fill" id="drawerProgFill"></div></div>
+          </div>
+
+          <div class="drawer-scroll">
+            <div class="drawer-section">
+              <h4 class="teal-h">Learn This Month</h4>
+              <div class="task-list" id="drawerLearnList"></div>
+            </div>
+
+            <div class="drawer-section">
+              <h4 class="gold-h">Build This Month</h4>
+              <div class="task-list" id="drawerBuildList"></div>
+            </div>
+
+            <div class="deliverable-card">
+              <span>Target Deliverable</span>
+              <strong id="drawerDeliverable"></strong>
+            </div>
+
+            <div class="drawer-section">
+              <h4>Recommended Links</h4>
+              <div class="drawer-links" id="drawerLinks"></div>
+            </div>
+          </div>
+
+          <div class="drawer-footer">
+            <button class="btn-soft" id="prevMonthBtn" type="button">← Prev</button>
+            <button class="btn-gold-sm" id="completeMonthBtn" type="button">Mark Month Done</button>
+            <button class="btn-soft" id="nextMonthBtn" type="button">Next →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         VIEW 2: SKILL TREE (ROADMAP.SH-STYLE DEPENDENCY GRAPH)
+         =========================================================== -->
+    <section class="view-panel" id="view-skills" aria-label="Learning Skill Tree">
+      <div class="panel-container">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">Interactive Dependency Graph · 14 Core Skills</span>
+            <h2>Nalanda Developer Skill Tree</h2>
+            <p>Hover any skill to highlight its prerequisite path. Click any node to mark it learned and unlock downstream mastery.</p>
+          </div>
+          <div class="stat-box">
+            <strong id="skillCount">0 / 14</strong>
+            <span>Mastered</span>
+          </div>
+        </div>
+
+        <div class="skill-tree-wrap" id="skillTreeWrap">
+          <svg class="skill-lines" id="skillLinesSvg" aria-hidden="true"></svg>
+          <div class="skill-columns" id="skillColumns"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         VIEW 3: SIX STORY LEVELS + FORGERY INSPECTOR MINI-GAME
+         =========================================================== -->
+    <section class="view-panel" id="view-levels" aria-label="Six Story Levels">
+      <div class="panel-container">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">Story Atlas · Separate Unity Scenes</span>
+            <h2>Six Hand-Painted Chapters of Nalanda</h2>
+            <p>Explore each level’s story goal, scene name, difficulty, and newly introduced Unity skills.</p>
+          </div>
+        </div>
+
+        <div class="levels-atlas-grid" id="levelsAtlasGrid"></div>
+
+        <!-- Level 6 Forgery Mini-Game -->
+        <div class="forgery-panel">
+          <div class="forgery-top">
+            <div>
+              <span class="kicker">Playable Preview · Level 6 Mechanic</span>
+              <h3>Spot the 3 Forged Folio Anomalies</h3>
+              <p>Click the mismatched clues on the suspected manuscript page below to simulate Nalanda’s manuscript analysis system.</p>
+            </div>
+            <div class="forgery-meta">
+              <strong id="findingCount">0 / 3</strong>
+              <button class="btn-soft" id="resetLabBtn" type="button">Reset Lab</button>
+            </div>
+          </div>
+
+          <div class="folio-compare">
+            <div class="folio-col">
+              <span class="folio-tag authentic">Authentic Archive Page</span>
+              <div class="folio-sheet">
+                <div class="folio-seal authentic-seal"></div>
+                <div class="folio-stars authentic-stars"></div>
+                <div class="folio-lines"><span></span><span></span><span class="short"></span><span></span></div>
+                <div class="folio-caption">Aged Ochre Ink · Verified Lotus Seal</div>
+              </div>
+            </div>
+            <div class="folio-col">
+              <span class="folio-tag warn">Suspected Forged Page (Click 3 Anomalies)</span>
+              <div class="folio-sheet">
+                <button class="anomaly-spot seal-spot" data-clue="seal" aria-label="Inspect wax seal">
+                  <span class="folio-seal forged-seal"></span>
+                  <span class="spot-ring"></span>
+                </button>
+                <button class="anomaly-spot star-spot" data-clue="stars" aria-label="Inspect star alignment">
+                  <span class="folio-stars forged-stars"></span>
+                  <span class="spot-ring"></span>
+                </button>
+                <button class="anomaly-spot ink-spot" data-clue="ink" aria-label="Inspect fresh ink smudge">
+                  <span class="ink-smudge"></span>
+                  <span class="spot-ring"></span>
+                </button>
+                <div class="folio-lines"><span></span><span></span><span class="short"></span><span></span></div>
+                <div class="folio-caption">Hover &amp; click suspicious details</div>
+              </div>
+            </div>
+          </div>
+          <ul class="finding-chips" id="findingChips">
+            <li data-found="seal">1. Wax seal mismatch</li>
+            <li data-found="stars">2. Misaligned constellation</li>
+            <li data-found="ink">3. Fresh cinnabar ink smudge</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         VIEW 4: FIRST 14-DAY SPRINT KANBAN BOARD
+         =========================================================== -->
+    <section class="view-panel" id="view-sprint" aria-label="First 14-Day Sprint Kanban">
+      <div class="panel-container">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">First 14 Days · Interactive Kanban Board</span>
+            <h2>Courtyard Prototype Sprint</h2>
+            <p>Click any day card to advance it from <strong>To Do → In Progress → Done</strong>. Build one polished courtyard before expanding to six levels.</p>
+          </div>
+          <div class="filter-pills" id="sprintPhaseFilters">
+            <button class="pill active" data-phase="All">All</button>
+            <button class="pill" data-phase="Setup">Setup</button>
+            <button class="pill" data-phase="Movement">Movement</button>
+            <button class="pill" data-phase="World">World</button>
+            <button class="pill" data-phase="Interaction">Interaction</button>
+            <button class="pill" data-phase="Quest">Quest</button>
+            <button class="pill" data-phase="Polish">Polish</button>
+          </div>
+        </div>
+
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="kanban-head"><span>To Do</span><em id="countTodo">14</em></div>
+            <div class="kanban-cards" id="colTodo"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-head prog"><span>In Progress</span><em id="countProg">0</em></div>
+            <div class="kanban-cards" id="colProg"></div>
+          </div>
+          <div class="kanban-col">
+            <div class="kanban-head done"><span>Done</span><em id="countDone">0</em></div>
+            <div class="kanban-cards" id="colDone"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         VIEW 5: BLUEPRINT (CHECKLIST, FOLDER TREE, TEAM, FEATURES, SCOPE)
+         =========================================================== -->
+    <section class="view-panel" id="view-blueprint" aria-label="Project Blueprint">
+      <div class="panel-container">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">Project Architecture &amp; Planning</span>
+            <h2>Unity Blueprint &amp; Team Hub</h2>
+          </div>
+          <div class="sub-tabs" id="blueprintTabs">
+            <button class="pill active" data-sub="checklist">Checklist (11)</button>
+            <button class="pill" data-sub="folders">Folder Tree</button>
+            <button class="pill" data-sub="features">Features (13)</button>
+            <button class="pill" data-sub="team">2-Person Scripts</button>
+            <button class="pill" data-sub="assets">Assets &amp; Scope</button>
+          </div>
+        </div>
+
+        <!-- Subpanel: Checklist -->
+        <div class="sub-panel active" id="sub-checklist">
+          <div class="check-card-grid">
+            <div class="ring-panel">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 120 120" width="160" height="160">
+                  <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                  <circle class="ring-fg" id="checkRing" cx="60" cy="60" r="52"/>
+                </svg>
+                <div class="ring-label">
+                  <strong id="checkRingCount">0/11</strong>
+                  <span id="checkRingPct">0%</span>
+                </div>
+              </div>
+              <h3>Pre-Development Checklist</h3>
+              <p>Complete these 11 foundational steps before building Level 1.</p>
+              <button class="btn-soft" id="resetChecklistBtn" type="button">Reset Checklist</button>
+            </div>
+            <div class="checklist-list" id="checklistItems"></div>
+          </div>
+        </div>
+
+        <!-- Subpanel: Folder Structure -->
+        <div class="sub-panel" id="sub-folders">
+          <div class="folder-layout">
+            <div class="folder-card">
+              <div class="folder-bar">
+                <strong>LostManuscriptOfNalanda/</strong>
+                <button class="btn-gold-sm" id="copyTreeBtn" type="button">Copy Tree</button>
+              </div>
+              <div class="tree-view" id="folderTree"></div>
+            </div>
+            <div class="tree-detail">
+              <span class="kicker">Selected Directory</span>
+              <h3 id="treeInfoName">LostManuscriptOfNalanda/</h3>
+              <p id="treeInfoDesc">Root Unity 6 project directory.</p>
+              <div class="systems-box">
+                <h4>Unity Subsystems Used</h4>
+                <div class="sys-chips" id="subsystemsChips"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subpanel: 13 Features -->
+        <div class="sub-panel" id="sub-features">
+          <div class="filter-pills spaced" id="featureFilterBar">
+            <button class="pill active" data-filter="All">All</button>
+            <button class="pill" data-filter="Core">Core</button>
+            <button class="pill" data-filter="Narrative">Narrative</button>
+            <button class="pill" data-filter="Puzzles">Puzzles</button>
+            <button class="pill" data-filter="Systems">Systems</button>
+            <button class="pill" data-filter="Polish">Polish</button>
+          </div>
+          <div class="cards-grid" id="featuresGrid"></div>
+        </div>
+
+        <!-- Subpanel: 2-Person Scripting Split -->
+        <div class="sub-panel" id="sub-team">
+          <div class="tip-strip" style="margin-top:0;margin-bottom:1.1rem;">
+            <strong>2-Person Team Split (No Git Conflicts):</strong> Separate script folders let <strong>Person 1</strong> and <strong>Person 2</strong> code side by side in Unity 6 without overwriting each other’s files.
+          </div>
+          <div class="duo-grid" id="teamGrid"></div>
+        </div>
+
+        <!-- Subpanel: Assets & Scope -->
+        <div class="sub-panel" id="sub-assets">
+          <h3 class="sub-heading">Required Hand-Painted Assets</h3>
+          <div class="cards-grid" id="assetsGrid"></div>
+          <div class="tip-strip">
+            <strong>Style Consistency Rule:</strong> Keep one cohesive hand-painted 2D look—avoid mixing pixel-art characters with painted backgrounds. Start with placeholder shapes while final art is painted.
+          </div>
+          <h3 class="sub-heading">Final v1 Technical Scope (6 Months)</h3>
+          <div class="scope-grid" id="scopeGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         VIEW 6: ALL WEBSITES DIRECTORY
+         =========================================================== -->
+    <section class="view-panel" id="view-websites" aria-label="Official Tools and Learning Websites">
+      <div class="panel-container">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">Resource Hub · 15 Essential Links</span>
+            <h2>All Game Dev Websites &amp; Official Docs</h2>
+            <p>Search or filter core tools from your roadmap plus free learning, IDE, audio, and placeholder-asset platforms.</p>
+          </div>
+          <div class="search-wrap">
+            <input type="search" id="webSearch" placeholder="Search Unity, Krita, audio..." aria-label="Search websites" />
+          </div>
+        </div>
+
+        <div class="filter-pills spaced" id="webFilterBar">
+          <button class="pill active" data-cat="All">All</button>
+          <button class="pill" data-cat="Core Tool">Core Tools</button>
+          <button class="pill" data-cat="Learning">Learning</button>
+          <button class="pill" data-cat="IDEs">IDEs</button>
+          <button class="pill" data-cat="Audio">Audio</button>
+          <button class="pill" data-cat="Assets">Assets</button>
+          <button class="pill" data-cat="Team">Team</button>
+        </div>
+
+        <div class="web-grid" id="websitesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
